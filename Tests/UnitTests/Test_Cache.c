@@ -33,11 +33,9 @@ static void UtCache_HwModel_CommandEnd ( void );
 
 void setUp( void )
 {
-    cache_CacheId_t cacheId;
-
     TEST_ASSERT_EQUAL( REGMEM_REQUEST_OK, RegMem_Reset() );
 
-    for ( cacheId = (cache_CacheId_t)0u; cacheId < CACHE_ID_CNT; cacheId++ )
+    for ( cache_CacheId_t cacheId = (cache_CacheId_t)0u; cacheId < CACHE_ID_CNT; cacheId++ )
     {
         while ( CACHE_REQUEST_OK == Cache_Set_Resume( cacheId ) )
         {
@@ -375,11 +373,10 @@ void Ut_Cache_SuspendOfDisabledCache_ResumeDoesNotEnableIt( void )
 void Ut_Cache_SetSuspend_CounterOverflow_ReturnErrorCounterUnchanged( void )
 {
     cache_State_t state;
-    uint32_t      suspendId;
 
     Ut_Cache_Preset_Icache( 1u, 1u );
 
-    for ( suspendId = 0u; suspendId < CACHE_SUSPEND_CNT_MAX; suspendId++ )
+    for ( uint32_t suspendId = 0u; suspendId < CACHE_SUSPEND_CNT_MAX; suspendId++ )
     {
         TEST_ASSERT_EQUAL( CACHE_REQUEST_OK, Cache_Set_Suspend( CACHE_INSTRUCTION ) );
     }
@@ -388,7 +385,7 @@ void Ut_Cache_SetSuspend_CounterOverflow_ReturnErrorCounterUnchanged( void )
     TEST_ASSERT_EQUAL( CACHE_REQUEST_OK, Cache_Get_State( CACHE_INSTRUCTION, &state ) );
     TEST_ASSERT_EQUAL_UINT8( CACHE_SUSPEND_CNT_MAX, state.SuspendCnt );
 
-    for ( suspendId = 0u; suspendId < CACHE_SUSPEND_CNT_MAX; suspendId++ )
+    for ( uint32_t suspendId = 0u; suspendId < CACHE_SUSPEND_CNT_MAX; suspendId++ )
     {
         TEST_ASSERT_EQUAL( CACHE_REQUEST_OK, Cache_Set_Resume( CACHE_INSTRUCTION ) );
     }

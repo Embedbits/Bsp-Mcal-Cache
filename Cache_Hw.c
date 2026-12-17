@@ -93,6 +93,10 @@ cache_FlagState_t Cache_Hw_Get_Enabled( cache_CacheId_t cacheId )
     {
         enabledState = CACHE_FLAG_ACTIVE;
     }
+    else
+    {
+        /* No action required */
+    }
 
     return (enabledState);
 }
@@ -151,6 +155,14 @@ cache_Ways_t Cache_Hw_Get_Ways( cache_CacheId_t cacheId )
         {
             ways = CACHE_WAYS_1;
         }
+        else
+        {
+            /* No action required */
+        }
+    }
+    else
+    {
+        /* No action required */
     }
 
     return (ways);
@@ -175,6 +187,10 @@ void Cache_Hw_Set_Ways( cache_CacheId_t cacheId, cache_Ways_t ways )
         {
             LL_ICACHE_SetMode( LL_ICACHE_2WAYS );
         }
+    }
+    else
+    {
+        /* No action required */
     }
 }
 
@@ -342,6 +358,10 @@ cache_FlagState_t Cache_Hw_Get_MonitorActive( cache_CacheId_t cacheId )
     {
         activeState = CACHE_FLAG_ACTIVE;
     }
+    else
+    {
+        /* No action required */
+    }
 
     return (activeState);
 }
@@ -452,8 +472,7 @@ void Cache_Hw_Set_MonitorReset( cache_CacheId_t cacheId )
  */
 static cache_RequestState_t Cache_Hw_Set_IcacheEnabled( cache_FlagState_t enabled )
 {
-    cache_RequestState_t retState   = CACHE_REQUEST_ERROR;
-    cache_TimeoutCnt_t   timeoutCnt = CACHE_HW_TIMEOUT_CNT;
+    cache_RequestState_t retState = CACHE_REQUEST_ERROR;
     uint32_t             isEnabled;
 
     if ( CACHE_FLAG_ACTIVE == enabled )
@@ -466,6 +485,10 @@ static cache_RequestState_t Cache_Hw_Set_IcacheEnabled( cache_FlagState_t enable
         {
             retState = CACHE_REQUEST_OK;
         }
+        else
+        {
+            /* No action required */
+        }
     }
     else
     {
@@ -474,16 +497,21 @@ static cache_RequestState_t Cache_Hw_Set_IcacheEnabled( cache_FlagState_t enable
 
         isEnabled = LL_ICACHE_IsEnabled();
 
-        while ( ( 0u != isEnabled ) &&
-                ( 0u < timeoutCnt )    )
+        for ( cache_TimeoutCnt_t   timeoutCnt = 0u;
+              ( 0u                  != isEnabled  ) &&
+              ( CACHE_HW_TIMEOUT_CNT > timeoutCnt );
+                timeoutCnt++ )
         {
-            timeoutCnt--;
             isEnabled = LL_ICACHE_IsEnabled();
         }
 
         if ( 0u == isEnabled )
         {
             retState = CACHE_REQUEST_OK;
+        }
+        else
+        {
+            /* No action required */
         }
     }
 
@@ -498,9 +526,8 @@ static cache_RequestState_t Cache_Hw_Set_IcacheEnabled( cache_FlagState_t enable
  */
 static cache_RequestState_t Cache_Hw_Invalidate_Icache( void )
 {
-    cache_RequestState_t retState   = CACHE_REQUEST_ERROR;
-    cache_TimeoutCnt_t   timeoutCnt = CACHE_HW_TIMEOUT_CNT;
-    uint32_t             busy       = LL_ICACHE_IsActiveFlag_BUSY();
+    cache_RequestState_t retState = CACHE_REQUEST_ERROR;
+    uint32_t             busy     = LL_ICACHE_IsActiveFlag_BUSY();
 
     if ( 0u == busy )
     {
@@ -509,11 +536,16 @@ static cache_RequestState_t Cache_Hw_Invalidate_Icache( void )
 
         busy = LL_ICACHE_IsActiveFlag_BUSY();
     }
-
-    while ( ( 0u != busy ) &&
-            ( 0u < timeoutCnt )    )
+    else
     {
-        timeoutCnt--;
+        /* No action required */
+    }
+
+    for ( cache_TimeoutCnt_t timeoutCnt = 0u;
+          ( 0u                   != busy       ) &&
+          ( CACHE_HW_TIMEOUT_CNT >  timeoutCnt );
+          timeoutCnt++ )
+    {
         busy = LL_ICACHE_IsActiveFlag_BUSY();
     }
 
@@ -521,6 +553,10 @@ static cache_RequestState_t Cache_Hw_Invalidate_Icache( void )
     {
         LL_ICACHE_ClearFlag_BSYEND();
         retState = CACHE_REQUEST_OK;
+    }
+    else
+    {
+        /* No action required */
     }
 
     return (retState);
@@ -544,6 +580,10 @@ static cache_FlagState_t Cache_Hw_Get_DcacheBusy( void )
     {
         busyState = CACHE_FLAG_ACTIVE;
     }
+    else
+    {
+        /* No action required */
+    }
 
     return (busyState);
 }
@@ -558,8 +598,7 @@ static cache_FlagState_t Cache_Hw_Get_DcacheBusy( void )
  */
 static cache_RequestState_t Cache_Hw_Set_DcacheEnabled( cache_FlagState_t enabled )
 {
-    cache_RequestState_t retState   = CACHE_REQUEST_ERROR;
-    cache_TimeoutCnt_t   timeoutCnt = CACHE_HW_TIMEOUT_CNT;
+    cache_RequestState_t retState = CACHE_REQUEST_ERROR;
     cache_FlagState_t    busyState;
     uint32_t             isEnabled;
 
@@ -577,6 +616,14 @@ static cache_RequestState_t Cache_Hw_Set_DcacheEnabled( cache_FlagState_t enable
             {
                 retState = CACHE_REQUEST_OK;
             }
+            else
+            {
+                /* No action required */
+            }
+        }
+        else
+        {
+            /* No action required */
         }
     }
     else
@@ -585,10 +632,11 @@ static cache_RequestState_t Cache_Hw_Set_DcacheEnabled( cache_FlagState_t enable
 
         busyState = Cache_Hw_Get_DcacheBusy();
 
-        while ( ( CACHE_FLAG_ACTIVE == busyState ) &&
-                ( 0u < timeoutCnt                 )    )
+        for ( cache_TimeoutCnt_t timeoutCnt = 0u;
+              ( CACHE_FLAG_ACTIVE   == busyState  ) &&
+              ( CACHE_HW_TIMEOUT_CNT > timeoutCnt );
+              timeoutCnt++ )
         {
-            timeoutCnt--;
             busyState = Cache_Hw_Get_DcacheBusy();
         }
 
@@ -598,6 +646,10 @@ static cache_RequestState_t Cache_Hw_Set_DcacheEnabled( cache_FlagState_t enable
              ( 0u == isEnabled                 )    )
         {
             retState = CACHE_REQUEST_OK;
+        }
+        else
+        {
+            /* No action required */
         }
     }
 
@@ -612,8 +664,7 @@ static cache_RequestState_t Cache_Hw_Set_DcacheEnabled( cache_FlagState_t enable
  */
 static cache_RequestState_t Cache_Hw_Invalidate_Dcache( void )
 {
-    cache_RequestState_t retState   = CACHE_REQUEST_ERROR;
-    cache_TimeoutCnt_t   timeoutCnt = CACHE_HW_TIMEOUT_CNT;
+    cache_RequestState_t retState = CACHE_REQUEST_ERROR;
     cache_FlagState_t    busyState;
 
     busyState = Cache_Hw_Get_DcacheBusy();
@@ -627,10 +678,11 @@ static cache_RequestState_t Cache_Hw_Invalidate_Dcache( void )
 
         busyState = Cache_Hw_Get_DcacheBusy();
 
-        while ( ( CACHE_FLAG_ACTIVE == busyState ) &&
-                ( 0u < timeoutCnt                 )    )
+        for ( cache_TimeoutCnt_t timeoutCnt = 0u;
+              ( CACHE_FLAG_ACTIVE   == busyState  ) &&
+              ( CACHE_HW_TIMEOUT_CNT > timeoutCnt );
+              timeoutCnt++ )
         {
-            timeoutCnt--;
             busyState = Cache_Hw_Get_DcacheBusy();
         }
 
@@ -639,6 +691,14 @@ static cache_RequestState_t Cache_Hw_Invalidate_Dcache( void )
             LL_DCACHE_ClearFlag_BSYEND( DCACHE1 );
             retState = CACHE_REQUEST_OK;
         }
+        else
+        {
+            /* No action required */
+        }
+    }
+    else
+    {
+        /* No action required */
     }
 
     return (retState);
@@ -668,7 +728,6 @@ static cache_RequestState_t Cache_Hw_Set_DcacheCommandRange( uint32_t command, u
     cache_FlagState_t    busyState;
     uint32_t             endAddress;
     uint32_t             cmdEnd;
-    cache_TimeoutCnt_t   timeoutCnt;
 
     if ( ( 0u == size                                  ) ||
          ( 0u != ( address % CACHE_HW_DCACHE_LINE_SIZE ) ) ||
@@ -696,10 +755,10 @@ static cache_RequestState_t Cache_Hw_Set_DcacheCommandRange( uint32_t command, u
 
             cmdEnd = LL_DCACHE_IsActiveFlag_CMDEND( DCACHE1 );
 
-            for ( timeoutCnt = CACHE_HW_TIMEOUT_CNT;
-                  ( 0u == cmdEnd    ) &&
-                  ( 0u < timeoutCnt )    ;
-                  timeoutCnt-- )
+            for ( cache_TimeoutCnt_t timeoutCnt = 0u;
+                  ( 0u                  == cmdEnd     ) &&
+                  ( CACHE_HW_TIMEOUT_CNT > timeoutCnt );
+                  timeoutCnt++ )
             {
                 cmdEnd = LL_DCACHE_IsActiveFlag_CMDEND( DCACHE1 );
             }

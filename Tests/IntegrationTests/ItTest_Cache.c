@@ -192,7 +192,6 @@ void It_Cache_Get_Monitor_CodeExecution_CountersCount( void )
     cache_Config_t  config;
     cache_Monitor_t monitor;
     cache_State_t   state;
-    uint32_t        loopIdx;
     uint32_t        hitCnt;
 
     TEST_ASSERT_EQUAL( CACHE_REQUEST_OK, Cache_Get_DefaultConfig( &config ) );
@@ -202,7 +201,7 @@ void It_Cache_Get_Monitor_CodeExecution_CountersCount( void )
 
     TEST_ASSERT_EQUAL( CACHE_REQUEST_OK, Cache_Set_MonitorReset( CACHE_INSTRUCTION ) );
 
-    for ( loopIdx = 0u; loopIdx < IT_CACHE_CODE_LOOP_CNT; loopIdx++ )
+    for ( uint32_t loopIdx = 0u; loopIdx < IT_CACHE_CODE_LOOP_CNT; loopIdx++ )
     {
         TEST_ASSERT_EQUAL( CACHE_REQUEST_OK, Cache_Get_State( CACHE_INSTRUCTION, &state ) );   /* the same code again and again */
     }
@@ -283,10 +282,9 @@ static uint32_t itCache_Read_SystemData( void )
 {
     const volatile uint16_t * const flashSize = (const volatile uint16_t *)IT_CACHE_FLASH_SIZE_ADDRESS;
     const volatile uint32_t * const uid       = (const volatile uint32_t *)IT_CACHE_UID_BASE;
-    uint32_t                        wordIdx;
     uint32_t                        sum = 0u;
 
-    for ( wordIdx = 0u; wordIdx < IT_CACHE_UID_WORD_CNT; wordIdx++ )
+    for ( uint32_t wordIdx = 0u; wordIdx < IT_CACHE_UID_WORD_CNT; wordIdx++ )
     {
         sum += uid[ wordIdx ];
     }

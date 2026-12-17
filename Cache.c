@@ -88,7 +88,6 @@ cache_ModuleVersion_t Cache_Get_ModuleVersion( void )
 cache_RequestState_t Cache_Init( const cache_Config_t * const cacheConfig )
 {
     cache_RequestState_t retState = CACHE_REQUEST_ERROR;
-    cache_CacheId_t      cacheId;
     cache_FlagState_t    presentState;
     uint32_t             interruptMask;
 
@@ -98,7 +97,7 @@ cache_RequestState_t Cache_Init( const cache_Config_t * const cacheConfig )
     {
         interruptMask = Cache_Enter_Critical();
 
-        for ( cacheId = (cache_CacheId_t)0u; cacheId < CACHE_ID_CNT; cacheId++ )
+        for ( cache_CacheId_t cacheId = (cache_CacheId_t)0u; cacheId < CACHE_ID_CNT; cacheId++ )
         {
             presentState = Cache_Hw_Get_Present( cacheId );
 
@@ -107,9 +106,17 @@ cache_RequestState_t Cache_Init( const cache_Config_t * const cacheConfig )
             {
                 retState = Cache_Apply_Config( cacheId, &cacheConfig->Cache[ cacheId ] );
             }
+            else
+            {
+                /* No action required */
+            }
         }
 
         Cache_Exit_Critical( interruptMask );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     return (retState);
@@ -125,27 +132,34 @@ cache_RequestState_t Cache_Init( const cache_Config_t * const cacheConfig )
 cache_RequestState_t Cache_Deinit( void )
 {
     cache_RequestState_t retState = CACHE_REQUEST_OK;
-    cache_CacheId_t      cacheId;
     uint32_t             interruptMask;
 
     interruptMask = Cache_Enter_Critical();
 
-    for ( cacheId = (cache_CacheId_t)0u; cacheId < CACHE_ID_CNT; cacheId++ )
+    for ( cache_CacheId_t cacheId = (cache_CacheId_t)0u; cacheId < CACHE_ID_CNT; cacheId++ )
     {
         if ( 0u != cache_Context[ cacheId ].SuspendCnt )
         {
             retState = CACHE_REQUEST_ERROR;
         }
+        else
+        {
+            /* No action required */
+        }
     }
 
     if ( CACHE_REQUEST_OK == retState )
     {
-        for ( cacheId = (cache_CacheId_t)0u; cacheId < CACHE_ID_CNT; cacheId++ )
+        for ( cache_CacheId_t cacheId = (cache_CacheId_t)0u; cacheId < CACHE_ID_CNT; cacheId++ )
         {
             cache_Context[ cacheId ].Adopted    = CACHE_FLAG_INACTIVE;
             cache_Context[ cacheId ].Requested  = CACHE_FLAG_INACTIVE;
             cache_Context[ cacheId ].SuspendCnt = 0u;
         }
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     Cache_Exit_Critical( interruptMask );
@@ -180,12 +194,11 @@ void Cache_Task( void )
 cache_RequestState_t Cache_Get_DefaultConfig( cache_Config_t * const cacheConfig )
 {
     cache_RequestState_t retState = CACHE_REQUEST_ERROR;
-    cache_CacheId_t      cacheId;
     cache_FlagState_t    presentState;
 
     if ( CACHE_NULL_PTR != cacheConfig )
     {
-        for ( cacheId = (cache_CacheId_t)0u; cacheId < CACHE_ID_CNT; cacheId++ )
+        for ( cache_CacheId_t cacheId = (cache_CacheId_t)0u; cacheId < CACHE_ID_CNT; cacheId++ )
         {
             cacheConfig->Cache[ cacheId ].Requested     = CACHE_FLAG_INACTIVE;
             cacheConfig->Cache[ cacheId ].Ways          = CACHE_WAYS_2;
@@ -199,9 +212,17 @@ cache_RequestState_t Cache_Get_DefaultConfig( cache_Config_t * const cacheConfig
                 cacheConfig->Cache[ cacheId ].Ways          = Cache_Hw_Get_Ways( cacheId );
                 cacheConfig->Cache[ cacheId ].MonitorActive = Cache_Hw_Get_MonitorActive( cacheId );
             }
+            else
+            {
+                /* No action required */
+            }
         }
 
         retState = CACHE_REQUEST_OK;
+    }
+    else
+    {
+        /* No action required */
     }
 
     return (retState);
@@ -238,6 +259,10 @@ cache_RequestState_t Cache_Set_Active( cache_CacheId_t cacheId )
 
         Cache_Exit_Critical( interruptMask );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     return (retState);
 }
@@ -269,6 +294,10 @@ cache_RequestState_t Cache_Set_Inactive( cache_CacheId_t cacheId )
         retState = Cache_Apply( cacheId );
 
         Cache_Exit_Critical( interruptMask );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     return (retState);
@@ -347,6 +376,10 @@ cache_RequestState_t Cache_Set_Suspend( cache_CacheId_t cacheId )
             {
                 cache_Context[ cacheId ].SuspendCnt--;
             }
+            else
+            {
+                /* No action required */
+            }
         }
         else
         {
@@ -354,6 +387,10 @@ cache_RequestState_t Cache_Set_Suspend( cache_CacheId_t cacheId )
         }
 
         Cache_Exit_Critical( interruptMask );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     return (retState);
@@ -392,6 +429,10 @@ cache_RequestState_t Cache_Set_Resume( cache_CacheId_t cacheId )
 
         Cache_Exit_Critical( interruptMask );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     return (retState);
 }
@@ -416,6 +457,10 @@ cache_RequestState_t Cache_Set_Invalidate( cache_CacheId_t cacheId )
     if ( CACHE_REQUEST_OK == retState )
     {
         retState = Cache_Hw_Invalidate( cacheId );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     return (retState);
@@ -564,6 +609,10 @@ cache_RequestState_t Cache_Set_MonitorReset( cache_CacheId_t cacheId )
     {
         Cache_Hw_Set_MonitorReset( cacheId );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     return (retState);
 }
@@ -590,6 +639,14 @@ static cache_RequestState_t Cache_Check_CacheId( cache_CacheId_t cacheId )
         {
             retState = CACHE_REQUEST_OK;
         }
+        else
+        {
+            /* No action required */
+        }
+    }
+    else
+    {
+        /* No action required */
     }
 
     return (retState);
@@ -606,14 +663,13 @@ static cache_RequestState_t Cache_Check_CacheId( cache_CacheId_t cacheId )
 static cache_RequestState_t Cache_Check_Config( const cache_Config_t * const cacheConfig )
 {
     cache_RequestState_t retState = CACHE_REQUEST_ERROR;
-    cache_CacheId_t      cacheId;
     cache_FlagState_t    presentState;
 
     if ( CACHE_NULL_PTR != cacheConfig )
     {
         retState = CACHE_REQUEST_OK;
 
-        for ( cacheId = (cache_CacheId_t)0u; cacheId < CACHE_ID_CNT; cacheId++ )
+        for ( cache_CacheId_t cacheId = (cache_CacheId_t)0u; cacheId < CACHE_ID_CNT; cacheId++ )
         {
             if ( ( CACHE_FLAG_ACTIVE < cacheConfig->Cache[ cacheId ].Requested     ) ||
                  ( CACHE_FLAG_ACTIVE < cacheConfig->Cache[ cacheId ].MonitorActive ) ||
@@ -621,6 +677,10 @@ static cache_RequestState_t Cache_Check_Config( const cache_Config_t * const cac
                  ( 0u               != cache_Context[ cacheId ].SuspendCnt         )    )
             {
                 retState = CACHE_REQUEST_ERROR;
+            }
+            else
+            {
+                /* No action required */
             }
 
             presentState = Cache_Hw_Get_Present( cacheId );
@@ -630,7 +690,15 @@ static cache_RequestState_t Cache_Check_Config( const cache_Config_t * const cac
             {
                 retState = CACHE_REQUEST_ERROR;
             }
+            else
+            {
+                /* No action required */
+            }
         }
+    }
+    else
+    {
+        /* No action required */
     }
 
     return (retState);
@@ -648,6 +716,10 @@ static void Cache_Adopt( cache_CacheId_t cacheId )
     {
         cache_Context[ cacheId ].Requested = Cache_Hw_Get_Enabled( cacheId );
         cache_Context[ cacheId ].Adopted   = CACHE_FLAG_ACTIVE;
+    }
+    else
+    {
+        /* No action required */
     }
 }
 
@@ -670,12 +742,20 @@ static cache_RequestState_t Cache_Apply( cache_CacheId_t cacheId )
     {
         wantState = CACHE_FLAG_ACTIVE;
     }
+    else
+    {
+        /* No action required */
+    }
 
     hwState = Cache_Hw_Get_Enabled( cacheId );
 
     if ( wantState != hwState )
     {
         retState = Cache_Hw_Set_Enabled( cacheId, wantState );
+    }
+    else
+    {
+        /* No action required */
     }
 
     return (retState);
@@ -708,9 +788,21 @@ static cache_RequestState_t Cache_Apply_Config( cache_CacheId_t cacheId, const c
             {
                 retState = Cache_Hw_Set_Enabled( cacheId, CACHE_FLAG_INACTIVE );
             }
+            else
+            {
+                /* No action required */
+            }
 
             Cache_Hw_Set_Ways( cacheId, cacheConfig->Ways );
         }
+        else
+        {
+            /* No action required */
+        }
+    }
+    else
+    {
+        /* No action required */
     }
 
     Cache_Hw_Set_MonitorActive( cacheId, cacheConfig->MonitorActive );
@@ -721,6 +813,10 @@ static cache_RequestState_t Cache_Apply_Config( cache_CacheId_t cacheId, const c
     if ( CACHE_REQUEST_OK == retState )
     {
         retState = Cache_Apply( cacheId );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     return (retState);
